@@ -22,7 +22,7 @@ import {
 } from "recharts";
 import { Heading, title, State, Select, date } from "../components/ui.js";
 import { useData } from "../hooks/useData.js";
-import type { Stats, Page, Brand, Health } from "../types/index.js";
+import type { Stats, Page, Brand, Health, Session } from "../types/index.js";
 import { Table } from "../components/Table.js";
 import { query } from "../services/api.js";
 const colors = [
@@ -127,9 +127,11 @@ const percent = (n: number, d: number) =>
   d ? ((n * 100) / d).toFixed(1).replace(".0", "") + "%" : "—";
 export default function Dashboard({
   page,
+  session,
   overview,
 }: {
   page: string;
+  session: Session;
   overview: ReturnType<typeof useData<Stats>>;
 }) {
   const [period, choose] = useState("All time"),
@@ -145,7 +147,8 @@ export default function Dashboard({
   const qs = query({ from, brand });
   const custom = useData<Stats>(qs ? "ops/metrics?" + qs : "", 30000);
   const { data: d, error, at } = qs ? custom : overview;
-  const health = useData<Health>("ops/automation", 30000);
+  const manager = session.role === "manager";
+  const health = useData<Health>(manager ? "ops/automation" : "", 30000);
   const analytics = page === "analytics";
   const recent = useData<Page>(
     analytics ? "" : "ops/shipments?size=5&" + qs,
@@ -280,15 +283,22 @@ export default function Dashboard({
                 "Eligibility holds": d.holds,
                 "Failed or uncertain": d.failed,
                 "External outreach": "Disabled",
-                Database: health.error
-                  ? "Unavailable"
-                  : health.data
-                    ? "Connected"
-                    : "Checking",
-                "TMS mode": "Local simulator",
-                "Last successful sync": health.data?.lastSync
-                  ? date(health.data.lastSync)
-                  : "No recorded sync",
+                ...(manager
+                  ? {
+                      Database: health.error
+                        ? "Unavailable"
+                        : health.data
+                          ? "Connected"
+                          : "Checking",
+
+                      "Last successful sync": health.data?.lastSync
+                        ? date(health.data.lastSync)
+                        : "No recorded sync",
+                    }
+                  : {}),
+                "TMS mode": session.review
+                  ? "Reviewer simulation"
+                  : "Local simulator",
                 "Verified rescue rate": "Unavailable",
                 "Cost per rescue": "Unavailable",
               }).map(([k, v]) => (

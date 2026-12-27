@@ -267,21 +267,31 @@ export default function Admin({
   session: Session;
 }) {
   if (page === "brands") return <Brands manager={session.role === "manager"} />;
-  if (page === "automation") return <Automation session={session} />;
+  if (page === "automation")
+    return session.role === "manager" ? (
+      <Automation session={session} />
+    ) : (
+      <Heading
+        name="Automation"
+        info="Diagnostics are available to workspace managers only."
+      />
+    );
   return (
     <>
-      <Heading name="Settings" info="Local session and workspace boundaries" />
+      <Heading name="Settings" info="Session and workspace boundaries" />
       <section className="panel">
         <h2>Operator access</h2>
         <div className="pairs">
           {Object.entries({
             Role: title(session.role),
-            Source: "Persistent local MongoDB · Synthetic fixtures",
+            Source: session.review
+              ? "Synthetic reviewer orders"
+              : "Persistent local MongoDB · Synthetic fixtures",
             "Time zone": "India Standard Time",
             "Customer portal": "Scoped preview via Conversations",
             "Simulation PINs": "110001, 560001, 600001, 400001",
             "External effects": "Disabled",
-            "Session duration": "8 hours",
+            "Session duration": session.review ? "Up to 30 minutes" : "8 hours",
           }).map(([k, v]) => (
             <div key={k}>
               <span>{k}</span>
