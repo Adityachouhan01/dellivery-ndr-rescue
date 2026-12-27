@@ -1,0 +1,16 @@
+# Requirement evidence
+
+The hosted scope is the personal synthetic reviewer. The [API reference](api-reference.md) distinguishes historical sandbox evidence from public behavior. A check here is engineering evidence, not an awarded score.
+
+| Requirement | Implementation | Evidence and limits |
+|---|---|---|
+| M1 Discovery | [Discovery note](discovery.md) | Users, workflow, targets, exclusions, risks and assumptions. Checked on A4 at 11 pt with 16 mm margins |
+| M2 TMS | [Client](../server/tms.ts), [shared budget](../server/budget.ts), [polling](../server/poll.ts), [ledger](../server/ledger.ts) | [TMS tests](../tests/tms.test.ts) cover pagination, throttling and retries. Recover uncertain outcomes by read-back. External transport disabled in the reviewer |
+| M3 Conversation | [Openings](../server/agent/workflows.ts), [rules](../server/agent/rules.ts), [state machine](../server/agent/state-machine.ts), [jobs](../server/jobs.ts) | Five openings cover unreachable, COD not ready, address issue, future delivery and refusal. English, Hindi, Hinglish and Tamil. Check date, slot, address, PIN, landmark and prepaid intent. Confirm before action. One reminder then handoff. Abuse closes politely. Use [walkthrough](reviewer-access.md). Hosted hidden evaluation unavailable |
+| M4 Execution | [Execution](../server/execution.ts), [ledger](../server/ledger.ts), [tests](../tests/execution.test.ts) | Controlled historical read-backs matched reschedule, address, prepaid initiation, return and opt-out. Duplicate and lost-response tests exercise action identity. [Timeline](screenshots/shipment-timeline.png) uses the public simulator |
+| M5 Operations | [Shipments](../src/pages/Shipments.tsx), [conversations](../src/pages/Conversations.tsx), [metrics](../server/ops/metrics.ts) | Filter by AWB, inspect case history, take over and reply. Sessions initiated count contact attempts. Replies measure responses. Resolution includes verified, closed and opted-out cases. Median time and recovery action rate are distinct from verified rescues |
+| M6 Safety | [Privacy](../server/agent/privacy.ts), [signals](../server/agent/intents.ts), [security](../server/security.ts) | Structured provider payloads, restricted logs, no refund or discount commitments, persistent STOP, revoked sessions and private notes. See [security tests](../tests/security.test.ts) |
+| Engineering | [Architecture](../ARCHITECTURE.md), [environment](../.env.example), [CI](../.github/workflows/ci.yml), [contracts](../tests/eval.test.ts) | Tests and builds use isolated fixtures. The two evaluator success envelopes are covered in tests. Public execution is disabled |
+| G1 Evaluation | [Scoring](../evals/scorer.ts) and [results](evaluation-report.md) | 300 development cases, separate synthetic set, replay and small Groq sample. Actual rescue cost unavailable |
+| G2 Brand policy | [Policy](../server/ops/brands.ts) and [enforcement](../server/agent/session.ts) | Tone setting, allowed actions and languages. Reviewer edits disabled. Consistent tone adaptation unverified |
+| Additional | [Languages](../server/agent/language.ts), [validation](../server/agent/rules.ts) | Native Hindi and Tamil, simulated PIN check in public mode. No voice calls |
