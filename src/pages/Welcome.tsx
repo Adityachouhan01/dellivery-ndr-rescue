@@ -1,3 +1,5 @@
+import { Opening } from "../components/ReviewGate.js";
+import { checkReady } from "../services/readiness.js";
 import { publicReview } from "../runtime.js";
 import { useEffect, useState } from "react";
 import {
@@ -25,6 +27,11 @@ export function Wordmark() {
   );
 }
 export function Welcome() {
+  useEffect(() => {
+    if (!publicReview) return;
+    // One user-initiated landing check, no keep-alive polling.
+    void checkReady(AbortSignal.timeout(35000)).catch(() => false);
+  }, []);
   return (
     <div className="welcome">
       <nav>
@@ -153,13 +160,20 @@ export function Trial() {
   const [state, set] = useState("opening");
   useEffect(() => {
     let mounted = true;
+    const fresh = new URLSearchParams(location.search).get("fresh") === "1";
+    if (fresh) history.replaceState(null, "", location.pathname);
     const start = () =>
       request<{ id: string }>("start", {
         view: customer ? "customer" : "operator",
-        fresh: new URLSearchParams(location.search).get("fresh") === "1",
+        fresh,
       });
-    const fresh = new URLSearchParams(location.search).get("fresh") === "1";
-    (customer && !fresh
+    let known = !publicReview;
+    try {
+      known ||= sessionStorage.getItem("review-opened") === "yes";
+    } catch {
+      /* Cookies still authorize the request. */
+    }
+    (customer && !fresh && known
       ? request<{ session: string }>("chat")
           .then((r) => ({ id: r.session }))
           .catch((e) => {
@@ -170,6 +184,13 @@ export function Trial() {
     )
       .then(({ id }) => {
         if (!mounted) return;
+        if (publicReview) {
+          try {
+            sessionStorage.setItem("review-opened", "yes");
+          } catch {
+            /* Storage is optional. */
+          }
+        }
         if (picker) {
           set("ready");
           return;
@@ -191,15 +212,5 @@ export function Trial() {
   }, [customer]);
   if (state === "ready")
     return picker ? <Scenarios /> : <CustomerChat standalone />;
-  return (
-    <div className="auth">
-      <div>
-        <Wordmark />
-        <p role="status">
-          {state === "opening" ? "Preparing a private sample order…" : state}
-        </p>
-        <a href="/">Back home</a>
-      </div>
-    </div>
-  );
+  return <Opening prepare problem={state === "opening" ? undefined : state} />;
 }

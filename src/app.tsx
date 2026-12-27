@@ -1,3 +1,4 @@
+import { ReviewGate } from "./components/ReviewGate.js";
 import { publicReview } from "./runtime.js";
 import { lazy, Suspense, useState, useEffect } from "react";
 import {
@@ -311,6 +312,16 @@ function Console() {
   );
 }
 export default function App() {
+  const path = location.pathname;
+  if (publicReview && (/^\/review(?:\/|$)/.test(path) || path === "/customer"))
+    return (
+      <ReviewGate>
+        <Routes />
+      </ReviewGate>
+    );
+  return <Routes />;
+}
+function Routes() {
   if (publicReview && !/^\/(review(?:\/.*)?|customer)$/.test(location.pathname))
     return <Welcome />;
   if (location.pathname === "/") return <Welcome />;

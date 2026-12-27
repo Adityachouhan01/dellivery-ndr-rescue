@@ -21,11 +21,13 @@ export async function request<T>(
   signal?: AbortSignal,
   method = body ? "POST" : "GET",
 ): Promise<T> {
-  const abort = AbortSignal.timeout(path === "chat/messages" ? 75000 : 20000);
   const trial =
     typeof location !== "undefined" &&
     (location.pathname.startsWith("/review") ||
       location.pathname === "/customer");
+  const abort = AbortSignal.timeout(
+    path === "chat/messages" || (trial && path === "start") ? 75000 : 20000,
+  );
   const r = await fetch("/api/" + (trial ? "review/" : "") + path, {
     method,
     cache: "no-store",
@@ -40,7 +42,9 @@ export async function request<T>(
       window.dispatchEvent(new Event("expired"));
     throw new Issue(r.status);
   }
-  return r.json();
+  return r.json().catch(() => {
+    throw new Issue(0);
+  });
 }
 export function query(params: Record<string, string>) {
   return new URLSearchParams(

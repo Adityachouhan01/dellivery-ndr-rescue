@@ -1,0 +1,85 @@
+.reviewGate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(125deg, #f8fbff, #eaf2ff);
+  color: #102446;
+  padding: 20px;
+}
+.reviewGate section {
+  width: min(100%, 450px);
+  padding: clamp(20px, 5vw, 38px);
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 14px 54px #1648ac12;
+  border: 1px solid #dce5f3;
+}
+.reviewGate a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  font-weight: 700;
+}
+.gateLogo {
+  font-size: 17px;
+  color: #142854;
+  flex-wrap: wrap;
+}
+.gateLogo svg,
+.gateLogo span,
+.gateHome {
+  color: #2257cf;
+}
+.reviewGate h1 {
+  font-size: clamp(22px, 4vw, 28px);
+  letter-spacing: -0.6px;
+  margin: 28px 0 12px;
+  line-height: 1.18;
+}
+.reviewGate p,
+.reviewGate small {
+  color: #465a75;
+  line-height: 1.6;
+}
+.reviewGate small {
+  display: block;
+}
+.gateTrack {
+  margin: 24px 0 10px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e8eef8;
+}
+.gateTrack:after {
+  display: block;
+  content: "";
+  height: 100%;
+  background: #245cdb;
+  width: 40%;
+  border-radius: inherit;
+  animation: gateSlide 1.5s ease-in-out infinite alternate;
+}
+@keyframes gateSlide {
+  to {
+    transform: translateX(150%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gateTrack:after {
+    animation: none;
+  }
+}
+.gateHome,
+.gateRetry {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.gateRetry {
+  color: white;
+  background: #2356cf;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-right: 20px;
+}

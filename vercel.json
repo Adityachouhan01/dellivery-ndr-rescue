@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/ready",
+      "destination": "https://dellivery-ndr-review-api.onrender.com/ready"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://dellivery-ndr-review-api.onrender.com/api/:path*"
     },
