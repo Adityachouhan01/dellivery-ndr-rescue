@@ -1,4 +1,4 @@
-// Only the readiness GET may repeat. Never replay session creation or a write.
+// Only readiness GETs use this extended backoff. Never replay session creation or a write.
 export async function checkReady(signal: AbortSignal) {
   const response = await fetch("/api/ready", {
     cache: "no-store",
