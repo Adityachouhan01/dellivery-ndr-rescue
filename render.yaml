@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: dellivery-ndr-review-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: off
+    buildCommand: npm ci --include=dev && npm run build:api
+    startCommand: npm run start:review
+    healthCheckPath: /ready
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - { key: NODE_ENV, value: production }
+      - { key: APP_MODE, value: review }
+      - { key: PROCESS_ROLE, value: api }
+      - { key: ENABLE_EVAL_HOOKS, value: "false" }
+      - { key: ENABLE_TMS_WRITES, value: "false" }
+      - { key: ENABLE_TMS_POLLING, value: "false" }
+      - { key: ENABLE_LLM, value: "false" }
+      - { key: PUBLIC_ORIGIN, sync: false }
+      - { key: REVIEW_MONGODB_URI, sync: false }
+      - { key: REVIEW_DATA_KEY, sync: false }
